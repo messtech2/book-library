@@ -9,6 +9,7 @@ export default function BookDetailPage() {
   const { books, loading, error, reload } = useBooks()
   const book = books.find((b) => b.id === id)
   const deleteBookMutation = useDeleteBook();
+
   const { user } = useMe();
   const navigate = useNavigate();
   
@@ -44,9 +45,14 @@ export default function BookDetailPage() {
     {deleteBookMutation.isPending ? 'Deleting...' : 'Delete book'}
   </button>
 )}
-{deleteBookMutation.isError && (
-  <p className="form-error">{deleteBookMutation.error.message}</p>
+          {
+          (user?.role === 'admin' || user?.role === 'librarian') && (
+  <Link to={`/books/${book.id}/edit`} className="register-button">
+    Edit book
+  </Link>
 )}
+
+
         </article>
       )}
 
