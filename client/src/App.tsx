@@ -2,10 +2,12 @@ import './App.css'
 import { Routes, Route, Link } from 'react-router'
 import BookDetailPage from './pages/BookDetailPage'
 import BookListPage from './pages/BookListPage'
+import EditBookPage from './pages/EditBookPage'
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import  AddBookPage from './pages/AddBookPage'
 import { useMe } from './hooks/useMe'
 import { useLogout } from './hooks/useLogout'
-import RegisterPage from './pages/RegisterPage'
 
 function App() {
   const { user, loading } = useMe()
@@ -34,6 +36,8 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="*" element={<p>Page not found. <Link to="/">Go home</Link></p>} />
+      <Route path="/books/new" element={<AddBookPage />} />
+      <Route path="/books/:id/edit" element={<EditBookPage />} />
     </Routes>
 
     

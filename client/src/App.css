@@ -130,6 +130,7 @@ a:hover {
     font-size: 1.5rem;
     font-weight: bold;
     margin-bottom: 0.5rem;
+     color: var(--color-accent)
 }
 .book-card:hover .book-title a {
   color: var(--color-surface);

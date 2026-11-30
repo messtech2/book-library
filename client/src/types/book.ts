@@ -8,3 +8,11 @@ export type Book = {
     available: boolean;
 }
 
+export type NewBook = {
+    title: string;
+    author: string;
+    isbn?: string;
+    genre?: string;
+    publishedYear: number;
+    available: boolean;
+}
