@@ -66,6 +66,7 @@ describe("POST /api/books/:id/borrow", () => {
         publishedYear: 2020,
         isbn: "1234567890",
         copies: 1,
+        available: true,
       },
       {
         title: "Book Two",
@@ -73,6 +74,7 @@ describe("POST /api/books/:id/borrow", () => {
         publishedYear: 2021,
         isbn: "0987654321",
         copies: 0,
+        available: false,
       },
     ]);
   });
