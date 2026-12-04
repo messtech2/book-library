@@ -7,6 +7,7 @@ export interface IBook extends Document {
   publishedYear: number;
   available: boolean;
   isbn: string;
+  copies: number;
 }
 
 const bookSchema = new Schema<IBook>({
@@ -16,6 +17,7 @@ const bookSchema = new Schema<IBook>({
   publishedYear: { type: Number, required: true },
   isbn: { type: String, required: false },
   available: { type: Boolean, required: true },
+  copies: { type: Number, required: true, min: 0, default: 1 },
 });
 
 bookSchema.set('toJSON', {
