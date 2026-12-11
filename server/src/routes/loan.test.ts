@@ -45,43 +45,43 @@ const getBookId = async (title = "Book One") => {
   if (!book) throw new Error(`${title} not found`);
   return book.id as string;
 };
+beforeAll(async () => {
+  const mongoUrl = process.env.MONGO_URL_TEST;
+  if (!mongoUrl) {
+    throw new Error("MONGO_URL_TEST is not defined");
+  }
+  await mongoose.connect(mongoUrl);
+});
+
+beforeEach(async () => {
+  await Loan.deleteMany({});
+  await Book.deleteMany({});
+  await User.deleteMany({});
+  await Book.insertMany([
+    {
+      title: "Book One",
+      author: "Author One",
+      publishedYear: 2020,
+      isbn: "1234567890",
+      copies: 1,
+      available: true,
+    },
+    {
+      title: "Book Two",
+      author: "Author Two",
+      publishedYear: 2021,
+      isbn: "0987654321",
+      copies: 0,
+      available: false,
+    },
+  ]);
+});
+
+afterAll(async () => {
+  await mongoose.disconnect();
+});
 
 describe("POST /api/books/:id/borrow", () => {
-  beforeAll(async () => {
-    const mongoUrl = process.env.MONGO_URL_TEST;
-    if (!mongoUrl) {
-      throw new Error("MONGO_URL_TEST is not defined");
-    }
-    await mongoose.connect(mongoUrl);
-  });
-
-  beforeEach(async () => {
-    await Loan.deleteMany({});
-    await Book.deleteMany({});
-    await User.deleteMany({});
-    await Book.insertMany([
-      {
-        title: "Book One",
-        author: "Author One",
-        publishedYear: 2020,
-        isbn: "1234567890",
-        copies: 1,
-        available: true,
-      },
-      {
-        title: "Book Two",
-        author: "Author Two",
-        publishedYear: 2021,
-        isbn: "0987654321",
-        copies: 0,
-        available: false,
-      },
-    ]);
-  });
-
-  afterAll(async () => {
-    await mongoose.disconnect();
-  });
 
   describe("Successful borrow", () => {
     it.each(["member", "librarian", "admin"] as const)(
@@ -227,6 +227,176 @@ describe("POST /api/books/:id/borrow", () => {
 
       expect(first.status).toBe(201);
       expect(res.status).toBe(409);
+    });
+  });
+});
+
+describe("POST /api/loans/:id/return", () => {
+  const createLoan = async (
+    borrowerEmail: string,
+    bookTitle = "Book One",
+    returnedAt?: Date,
+  ) => {
+    const user = await User.findOne({ email: borrowerEmail });
+    const book = await Book.findOne({ title: bookTitle });
+    if (!user || !book) throw new Error("loan setup failed");
+    return Loan.create({
+      user: user._id,
+      book: book._id,
+      dueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      ...(returnedAt !== undefined ? { returnedAt } : {}),
+    });
+  };
+
+  describe("Who may call it", () => {
+    it("should return 401 if the user is not authenticated", async () => {
+      const loanId = new mongoose.Types.ObjectId().toString();
+
+      const res = await request(app).post(`/api/loans/${loanId}/return`);
+
+      expect(res.status).toBe(401);
+    });
+
+    it("should return 403 if the user is not the borrower and not staff", async () => {
+      await loginAs("member", "a@example.com");
+      const loan = await createLoan("a@example.com");
+      const agentB = await loginAs("member", "b@example.com");
+
+      const res = await agentB.post(`/api/loans/${loan._id}/return`);
+
+      expect(res.status).toBe(403);
+    });
+
+    it("should return 200 when the borrower returns their own loan", async () => {
+      const agent = await loginAs("member", "a@example.com");
+      const loan = await createLoan("a@example.com");
+
+      const res = await agent.post(`/api/loans/${loan._id}/return`);
+
+      expect(res.status).toBe(200);
+    });
+
+    it.each(["librarian", "admin"] as const)(
+      "should return 200 when a %s returns any loan",
+      async (role) => {
+        await loginAs("member", "a@example.com");
+        const loan = await createLoan("a@example.com");
+        const agent = await loginAs(role, `${role}@example.com`);
+
+        const res = await agent.post(`/api/loans/${loan._id}/return`);
+
+        expect(res.status).toBe(200);
+      },
+    );
+  });
+
+  describe("Successful return", () => {
+    it("should set returnedAt to the current time", async () => {
+      const agent = await loginAs("member");
+      const bookId = await getBookId();
+      const borrowRes = await agent.post(`/api/books/${bookId}/borrow`);
+      const returnedAtBefore = Date.now();
+      const returnRes = await agent.post(
+        `/api/loans/${borrowRes.body.id}/return`,
+      );
+      const returnedAt = new Date(returnRes.body.returnedAt).getTime();
+
+      expect(returnRes.status).toBe(200);
+      expect(returnedAt).toBeGreaterThanOrEqual(returnedAtBefore);
+      expect(returnedAt).toBeLessThanOrEqual(Date.now());
+    });
+
+    it("should keep the loan in the database with returnedAt set", async () => {
+      const agent = await loginAs("member");
+      const bookId = await getBookId();
+      const borrowRes = await agent.post(`/api/books/${bookId}/borrow`);
+
+      await agent.post(`/api/loans/${borrowRes.body.id}/return`);
+      const loan = await Loan.findById(borrowRes.body.id);
+
+      expect(loan?.returnedAt).toBeInstanceOf(Date);
+    });
+
+    it("should respond with the updated loan", async () => {
+      const agent = await loginAs("member");
+      const bookId = await getBookId();
+      const borrowRes = await agent.post(`/api/books/${bookId}/borrow`);
+
+      const returnRes = await agent.post(
+        `/api/loans/${borrowRes.body.id}/return`,
+      );
+
+      expect(returnRes.status).toBe(200);
+      expect(returnRes.body).toHaveProperty("id");
+      expect(returnRes.body).toHaveProperty("returnedAt");
+    });
+
+    it("should increase copies by 1 on the returned book only", async () => {
+      const agent = await loginAs("member");
+      const bookId = await getBookId();
+      const otherBookId = await getBookId("Book Two");
+
+      const borrowRes = await agent.post(`/api/books/${bookId}/borrow`);
+      const beforeBook = await Book.findById(bookId);
+      const beforeOtherBook = await Book.findById(otherBookId);
+
+      await agent.post(`/api/loans/${borrowRes.body.id}/return`);
+      const afterBook = await Book.findById(bookId);
+      const afterOtherBook = await Book.findById(otherBookId);
+
+      expect(afterBook?.copies).toBe((beforeBook?.copies ?? 0) + 1);
+      expect(afterOtherBook?.copies).toBe(beforeOtherBook?.copies);
+    });
+  });
+
+  describe("Failed return", () => {
+    it("should return 400 if the id is malformed", async () => {
+      const agent = await loginAs("member");
+
+      const res = await agent.post(`/api/loans/invalid-id/return`);
+
+      expect(res.status).toBe(400);
+    });
+
+    it("should return 404 if the loan does not exist", async () => {
+      const agent = await loginAs("member");
+
+      const missingId = new mongoose.Types.ObjectId().toString();
+      const res = await agent.post(`/api/loans/${missingId}/return`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.error).toBe("Loan not found");
+    });
+
+    it("should return 409 if the loan is already returned", async () => {
+      const agent = await loginAs("member", "returned@example.com");
+      const loan = await createLoan(
+        "returned@example.com",
+        "Book One",
+        new Date(),
+      );
+
+      const res = await agent.post(`/api/loans/${loan._id}/return`);
+
+      expect(res.status).toBe(409);
+      expect(res.body.error).toBe("Loan already returned");
+    });
+
+    it("should not change copies when the return fails", async () => {
+      const agent = await loginAs("member", "returned@example.com");
+      const loan = await createLoan(
+        "returned@example.com",
+        "Book One",
+        new Date(),
+      );
+      const bookId = await getBookId();
+      const beforeBook = await Book.findById(bookId);
+
+      const res = await agent.post(`/api/loans/${loan._id}/return`);
+      const afterBook = await Book.findById(bookId);
+
+      expect(res.status).toBe(409);
+      expect(afterBook?.copies).toBe(beforeBook?.copies);
     });
   });
 });

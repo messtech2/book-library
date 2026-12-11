@@ -135,7 +135,7 @@ router.delete(
 );
 
 router.post("/books/:id/borrow",requireAuth,async (req: Request, res: Response) => {
-    const { id } = req.params;
+  const { id } = req.params;
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ error: "Invalid book ID" });
@@ -172,6 +172,53 @@ router.post("/books/:id/borrow",requireAuth,async (req: Request, res: Response) 
       res.status(201).json(loan);
     } catch (error) {
       console.error("Error borrowing book:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  },
+);
+
+router.post("/loans/:id/return",requireAuth,async (req: Request, res: Response) => {
+const { id } = req.params;
+
+if(!mongoose.isValidObjectId(id)) {
+  return res.status(400).json({ error: "Invalid loan ID" });
+}
+
+
+try {
+      const loan = await Loan.findById(id);
+      if(!loan) {
+        return res.status(404).json({ error: "Loan not found" });
+      }
+  
+      
+      const isStaff = res.locals.user.role === "librarian" || res.locals.user.role === "admin";
+      const isBorrower = loan.user.toHexString() === res.locals.user.id;
+
+      if(!isBorrower && !isStaff) {
+        return res.status(403).json({ error: "You are not authorized to return this book" });
+
+      }
+
+      const updatedLoan = await Loan.findOneAndUpdate(
+        { _id: loan.id, returnedAt: { $exists: false } },
+        { returnedAt: new Date() },
+        { returnDocument: "after" },
+      );     
+ if(!updatedLoan) {
+        return res.status(409).json({ error: "Loan already returned" });
+      }
+    
+      const updatedBook = await Book.findByIdAndUpdate(updatedLoan.book, {
+        $inc: { copies: 1 },
+      }, { returnDocument: "after" });
+      if(!updatedBook) {
+        return res.status(404).json({ error: "Book not found" });
+      }
+      res.status(200).json(updatedLoan);
+      
+    } catch (error) {
+      console.error("Error returning book:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   },
