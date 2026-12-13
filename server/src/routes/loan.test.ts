@@ -81,6 +81,21 @@ afterAll(async () => {
   await mongoose.disconnect();
 });
 
+const createLoan = async (
+  borrowerEmail: string,
+  bookTitle = "Book One",
+  returnedAt?: Date,
+) => {
+  const user = await User.findOne({ email: borrowerEmail });
+  const book = await Book.findOne({ title: bookTitle });
+  if (!user || !book) throw new Error("loan setup failed");
+  return Loan.create({
+    user: user._id,
+    book: book._id,
+    dueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    ...(returnedAt !== undefined ? { returnedAt } : {}),
+  });
+};
 describe("POST /api/books/:id/borrow", () => {
 
   describe("Successful borrow", () => {
@@ -232,21 +247,6 @@ describe("POST /api/books/:id/borrow", () => {
 });
 
 describe("POST /api/loans/:id/return", () => {
-  const createLoan = async (
-    borrowerEmail: string,
-    bookTitle = "Book One",
-    returnedAt?: Date,
-  ) => {
-    const user = await User.findOne({ email: borrowerEmail });
-    const book = await Book.findOne({ title: bookTitle });
-    if (!user || !book) throw new Error("loan setup failed");
-    return Loan.create({
-      user: user._id,
-      book: book._id,
-      dueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      ...(returnedAt !== undefined ? { returnedAt } : {}),
-    });
-  };
 
   describe("Who may call it", () => {
     it("should return 401 if the user is not authenticated", async () => {
@@ -399,4 +399,83 @@ describe("POST /api/loans/:id/return", () => {
       expect(afterBook?.copies).toBe(beforeBook?.copies);
     });
   });
+});
+
+describe("GET /api/loans/mine" , () => {
+it('should return 401 if the user is not authenticated', async () => {
+
+  const res = await request(app).get('/api/loans/mine');
+  expect(res.status).toBe(401); 
+});
+
+it('should return 200 and an empty array when the user has no loans', async () => {
+  const agent = await loginAs("member", "user1@example.com");
+  const res = await agent.get('/api/loans/mine');
+  expect(res.body).toEqual([]); 
+  expect(res.status).toBe(200);
+
+
+});
+it('should return only the loans of the logged-in user', async () => {
+      const agentA = await loginAs("member", "user1@example.com");
+      const agentB = await loginAs("member", "user2@example.com");
+
+      await createLoan("user1@example.com", "Book One");
+      await createLoan("user2@example.com", "Book Two");
+
+      const res = await agentA.get('/api/loans/mine');
+
+      expect(res.body.length).toBe(1);
+      expect(res.body[0].book.title).toBe("Book One");
+      expect(res.status).toBe(200);
+
+
+});
+
+it('should include returned loans as well as active ones', async () => {
+ 
+  const agent = await loginAs("member", "user1@example.com");
+  await createLoan("user1@example.com", "Book One", new Date(Date.now() - 1000 * 60 * 60 * 24)); // returned yesterday
+  await createLoan("user1@example.com", "Book Two");
+
+  const res = await agent.get('/api/loans/mine');
+
+  expect(res.status).toBe(200);
+  expect(res.body.length).toBe(2);
+
+  expect(res.body.filter((loan: { returnedAt?: string }) => loan.returnedAt)).toHaveLength(1);
+  expect(res.body.filter((loan: { returnedAt?: string }) => !loan.returnedAt)).toHaveLength(1);
+
+
+});
+
+it('should list the newest loan first', async () => {
+  const agent = await loginAs("member", "user1@example.com");
+
+
+await createLoan("user1@example.com", 'Book One');
+await createLoan("user1@example.com", 'Book Two');
+
+  const res = await agent.get('/api/loans/mine');
+
+  expect(res.body[0].book.title).toBe("Book Two");
+  expect(res.body[1].book.title).toBe("Book One");
+  expect(res.body.length).toBe(2);
+  expect(res.status).toBe(200);
+});
+it('should include the title of each book', async () => {
+  const agent = await loginAs("member", "user1@example.com");
+  await createLoan("user1@example.com", 'Book One');
+  const res = await agent.get('/api/loans/mine');
+
+  expect(res.status).toBe(200);
+  expect(res.body.length).toBe(1);
+  expect(res.body[0].book.title).toBe("Book One");   
+
+
+});
+
+
+
+
 });
