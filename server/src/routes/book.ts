@@ -223,5 +223,16 @@ try {
     }
   },
 );
+router.get("/loans/mine", requireAuth, async (req: Request, res: Response) => {
+  try {
+    const loans = await Loan.find({ user: res.locals.user.id })
+      .populate("book", "title author")
+      .sort({ borrowedAt: -1 });
+    res.status(200).json(loans);
+  } catch (error) {
+    console.error("Error fetching loans:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
 
 export const routes = router;
