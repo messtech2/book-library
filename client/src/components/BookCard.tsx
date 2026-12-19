@@ -7,7 +7,7 @@ type BookCardProps = {
 }
 
 export default function BookCard({ book }: BookCardProps) {
-  const { title, author, genre, publishedYear, available } = book
+  const { title, author, genre, publishedYear, copies } = book
 
   return (
     <article className="book-card">
@@ -17,7 +17,7 @@ export default function BookCard({ book }: BookCardProps) {
           <p>{author}</p>
           <p>{genre}</p>
           <p>{publishedYear}</p>
-          <p>{available ? 'Available' : 'Checked out'}</p>
+          <p>{copies > 0 ? 'Available' : 'Checked out'}</p>
         </div>
       </div>
     </article>

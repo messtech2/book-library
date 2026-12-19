@@ -10,7 +10,8 @@ import BookCard from './BookCard'
   isbn: '9780743273565',
   genre: 'Classic',
   publishedYear: 1925,
-    available: false,
+  available: false,
+  copies: 1,
 }
 describe('BookCard', () => {
   it('should display the book title', () => {
@@ -27,13 +28,14 @@ describe('BookCard', () => {
 
     expect(screen.getByText('The Great Gatsby')).toBeInTheDocument()
   })
-  it('shows "Available" when the book is available', () => {
+  it('shows "Available" when the book has copies', () => {
       render(
         <MemoryRouter>
           <BookCard
             book={{
              ...book,
-              available: true,
+              available: false,
+              copies: 1,
             }}
           />
         </MemoryRouter>
@@ -41,13 +43,14 @@ describe('BookCard', () => {
   
       expect(screen.getByText('Available')).toBeInTheDocument()
     })
-    it('shows "Checked out" when the book is not available', () => {
+    it('shows "Checked out" when the book has no copies', () => {
     render(
       <MemoryRouter>
         <BookCard
           book={{
             ...book,
-            available: false,
+            available: true,
+            copies: 0,
           }}
         />
       </MemoryRouter>

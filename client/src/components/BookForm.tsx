@@ -1,5 +1,14 @@
 import React from 'react'
-import type { NewBook } from '../types/book';
+
+export type NewBook = {
+    title: string;
+    author: string;
+    isbn?: string;
+    genre?: string;
+    publishedYear: number;
+    available: boolean;
+    copies?: number;
+}
 
 
 type BookFormProps = {

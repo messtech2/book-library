@@ -6,11 +6,7 @@ import { useBooks } from '../hooks/useBooks'
 import userEvent from '@testing-library/user-event'
 
 vi.mock('../hooks/useBooks')
-//Partial<ReturnType<typeof useBooks>> means that the overrides parameter
-//  can be an object that contains any subset of the properties returned
-//  by the useBooks hook. This allows us to override only the specific
-//  properties we want to change for a particular test, while keeping 
-// the rest of the properties at their default values.
+
 const mockUseBooks = (overrides: Partial<ReturnType<typeof useBooks>> = {}) => {
   vi.mocked(useBooks).mockReturnValue({
     books: [],
@@ -23,13 +19,35 @@ const mockUseBooks = (overrides: Partial<ReturnType<typeof useBooks>> = {}) => {
 
  
 describe('BookListPage', () => {
+
+it('only available: keeps books that have copies and hides books with none, whatever the available flag says', async () => {
+  mockUseBooks({
+    books: [
+      { id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, available: true, copies: 0 },
+      { id: '2', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genre: 'Fantasy', publishedYear: 1937, available: false, copies: 2 },
+    ],
+  })
+
+  const user = userEvent.setup()
+
+  render(
+    <MemoryRouter>
+      <BookListPage />
+    </MemoryRouter>
+  )
+
+  await user.click(screen.getByLabelText('Only available'))
+
+  expect(screen.getByText('The Hobbit')).toBeInTheDocument()
+  expect(screen.queryByText('1984')).not.toBeInTheDocument()
+})
+
+
   it('shows Loading... while loading', () => {
       mockUseBooks({ loading: true })
     render(
       <MemoryRouter>
         <BookListPage />
-          
-        
       </MemoryRouter>
     )
 
@@ -40,8 +58,7 @@ describe('BookListPage', () => {
     const reload =  vi.fn()
    
       mockUseBooks({ error: new Error('Failed to fetch books'), reload })
-//render the page should come first before clicking the Retry button, 
-// otherwise the button won't be in the document yet
+
       render(
           <MemoryRouter>
               <BookListPage />
@@ -69,9 +86,9 @@ describe('BookListPage', () => {
     expect(screen.getByText('No books yet.')).toBeInTheDocument()
   })
   it('search: with three books, typing “orwell” in the search box leaves only the matching book on the page', async () => {
-    mockUseBooks({ books: [ { id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, available: false },
-               { id: '2', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '9780141439518', genre: 'Romance', publishedYear: 1813, available: true }, 
-               { id: '3', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genre: 'Fantasy', publishedYear: 1937, available: true}
+    mockUseBooks({ books: [ { id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, available: false, copies: 0 },
+               { id: '2', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '9780141439518', genre: 'Romance', publishedYear: 1813, available: true, copies: 1 }, 
+               { id: '3', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genre: 'Fantasy', publishedYear: 1937, available: true, copies: 1}
 ] })
 
      const user = userEvent.setup()
