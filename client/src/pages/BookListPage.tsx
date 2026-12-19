@@ -16,7 +16,7 @@ export default function BookListPage() {
     const matchesQuery =
       book.title.toLowerCase().includes(normalizedQuery) ||
       book.author.toLowerCase().includes(normalizedQuery)
-    const matchesAvailability = !onlyAvailable || book.available
+    const matchesAvailability = !onlyAvailable || book.copies > 0
     return matchesQuery && matchesAvailability
   })
 

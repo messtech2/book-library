@@ -6,7 +6,7 @@ export type Book = {
     genre?: string;
     publishedYear: number;
     available: boolean;
-    copies?: number;
+    copies: number;
 }
 
 export type NewBook = {
