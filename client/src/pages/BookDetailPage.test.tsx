@@ -37,7 +37,6 @@ const renderPage = ({ role = 'member', copies = 1, borrow = {} }: Options = {}) 
       isbn: '1234567890',
       genre: 'Fiction',
       publishedYear: 2020,
-      available: true,
       copies: copies,
     }],
 

@@ -4,8 +4,7 @@ import app from '../app.js';
 import { Book } from '../models/book.js';
 import request from 'supertest';
 import { User } from '../models/user.js';
-import { requireRole } from '../middleware/requireRole.js';
-import type { id } from 'zod/locales';
+
 
 
 const validUser = {
@@ -42,7 +41,7 @@ const newBook = {
       author: 'The Author',
       publishedYear: 2022,
       isbn: '1234567890',
-      available: true,
+      copies: 3,
 
 }
 
@@ -65,14 +64,12 @@ beforeEach(async () => {
       author: 'Author One',
         publishedYear: 2020,
         isbn: '1234567890',
-        available: true,
     },
     {
       title: 'Book Two',
       author: 'Author Two',
         publishedYear: 2021,
         isbn: '0987654321',
-        available: false,
     },
   ]);
 });
@@ -135,6 +132,32 @@ afterAll(async () => {
 
 
     })
+
+      it('creates a book with the copies from the request and no available flag', async () => {
+      const agent = await loginAs('librarian')
+      const res = await agent.post('/api/books').send(newBook)
+
+      expect(res.status).toBe(201)
+      expect(res.body.copies).toBe(3)
+      expect(res.body).not.toHaveProperty('available')
+      const saved = await Book.findById(res.body.id)
+      expect(saved?.copies).toBe(3)
+    })
+
+        it('returns 400 when copies is negative', async () => {
+      const agent = await loginAs('librarian')
+      const res = await agent.post('/api/books').send({ ...newBook, copies: -1 })
+
+      expect(res.status).toBe(400)
+    })
+
+    it('returns 400 when copies is missing', async () => {
+      const agent = await loginAs('librarian')
+      const res = await agent.post('/api/books').send({ ...newBook, copies: undefined })
+
+      expect(res.status).toBe(400)
+    })
+
     describe('PUT /api/books/:id', () => {
   const updatedBook = { ...newBook, title: 'End of Year 2026' };
 
@@ -166,6 +189,17 @@ afterAll(async () => {
     const saved = await Book.findById(id);
     expect(saved?.title).toBe('End of Year 2026');
   });
+
+    it('updates the copies of a book', async () => {
+  const id = await getBookId()
+  const agent = await loginAs('librarian')
+  const res = await agent.put(`/api/books/${id}`).send({ ...newBook, copies: 7 })
+
+  expect(res.status).toBe(200)
+  expect(res.body.copies).toBe(7)
+  const saved = await Book.findById(id)
+  expect(saved?.copies).toBe(7)
+})
 
   it('returns 404 for an unknown id', async () => {
     const agent = await loginAs('librarian');

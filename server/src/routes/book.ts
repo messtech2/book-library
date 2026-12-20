@@ -13,7 +13,7 @@ const bookSchema = z.object({
   genre: z.string().optional(),
   publishedYear: z.number().int(),
   isbn: z.string().optional(),
-  available: z.boolean(),
+  copies: z.number().int().min(0),
 });
 
 const router = express.Router();
@@ -227,7 +227,7 @@ router.get("/loans/mine", requireAuth, async (req: Request, res: Response) => {
   try {
     const loans = await Loan.find({ user: res.locals.user.id })
       .populate("book", "title author")
-      .sort({ borrowedAt: -1 });
+      .sort({ borrowedAt: -1, _id: -1 });
     res.status(200).json(loans);
   } catch (error) {
     console.error("Error fetching loans:", error);

@@ -1,14 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { Book } from '../types/book';
+import type { Book, NewBook } from '../types/book';
 
-type NewBook = {
-  title: string;
-  author: string;
-  publishedYear: number;
-  genre?: string;
-  isbn?: string;
-  available:boolean;
-};
+
 
 const addBook = async (data: NewBook): Promise<Book> => {
 const response = await fetch('/api/books', {
