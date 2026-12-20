@@ -5,7 +5,6 @@ export interface IBook extends Document {
   author: string;
   genre: string;
   publishedYear: number;
-  available: boolean;
   isbn: string;
   copies: number;
 }
@@ -16,7 +15,6 @@ const bookSchema = new Schema<IBook>({
   genre: { type: String, required: false },
   publishedYear: { type: Number, required: true },
   isbn: { type: String, required: false },
-  available: { type: Boolean, required: true },
   copies: { type: Number, required: true, min: 0, default: 1 },
 });
 

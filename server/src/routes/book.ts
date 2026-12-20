@@ -13,7 +13,7 @@ const bookSchema = z.object({
   genre: z.string().optional(),
   publishedYear: z.number().int(),
   isbn: z.string().optional(),
-  available: z.boolean(),
+  copies: z.number().int().min(0),
 });
 
 const router = express.Router();
