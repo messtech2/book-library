@@ -1,14 +1,7 @@
 import React from 'react'
+import type { NewBook } from '../types/book'
 
-export type NewBook = {
-    title: string;
-    author: string;
-    isbn?: string;
-    genre?: string;
-    publishedYear: number;
-    available: boolean;
-    copies?: number;
-}
+
 
 
 type BookFormProps = {
@@ -30,21 +23,15 @@ export default function BookForm({ initialValues, onSubmit, isPending, errorMess
       publishedYear: Number(formData.get('publishedYear')),
       genre: (formData.get('genre') as string) || undefined,
       isbn: (formData.get('isbn') as string) || undefined,
-      available: formData.get('available') === 'on',
+      copies: Number(formData.get('copies')),
+      
     });
 
    };
-
-
- 
-   
-
   return (
     <>
     
     <div className="login-form">
-      
-        
         
         <form onSubmit={handleSubmit} className="form-field">
           <div className="form-group">
@@ -68,9 +55,9 @@ export default function BookForm({ initialValues, onSubmit, isPending, errorMess
             <input type="text" name="isbn" id="isbn"  defaultValue={initialValues?.isbn}  className="pass-input" />
           </div>
           <div className="form-group">
-            <label htmlFor="available" className="">Available</label>
-            <input type="checkbox" name="available" id="available" defaultChecked={initialValues?.available ?? true}  className="pass-input" />
-          </div>
+          <label htmlFor="copies">Copies</label>
+          <input type="number" name="copies" id="copies" min={0} defaultValue={initialValues?.copies ?? 1} required className="pass-input" />
+        </div>
 
           <button type="submit" disabled={isPending} className="register-button">
   {isPending ? 'Saving...' : submitLabel}

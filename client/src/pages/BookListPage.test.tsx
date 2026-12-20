@@ -20,11 +20,11 @@ const mockUseBooks = (overrides: Partial<ReturnType<typeof useBooks>> = {}) => {
  
 describe('BookListPage', () => {
 
-it('only available: keeps books that have copies and hides books with none, whatever the available flag says', async () => {
+it('Copies: keeps books that have copies and hides books with none, whatever the available flag says', async () => {
   mockUseBooks({
     books: [
-      { id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, available: true, copies: 0 },
-      { id: '2', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genre: 'Fantasy', publishedYear: 1937, available: false, copies: 2 },
+      { id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949,  copies: 0 },
+      { id: '2', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genre: 'Fantasy', publishedYear: 1937, copies: 2 },
     ],
   })
 
@@ -86,9 +86,9 @@ it('only available: keeps books that have copies and hides books with none, what
     expect(screen.getByText('No books yet.')).toBeInTheDocument()
   })
   it('search: with three books, typing “orwell” in the search box leaves only the matching book on the page', async () => {
-    mockUseBooks({ books: [ { id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, available: false, copies: 0 },
-               { id: '2', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '9780141439518', genre: 'Romance', publishedYear: 1813, available: true, copies: 1 }, 
-               { id: '3', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genre: 'Fantasy', publishedYear: 1937, available: true, copies: 1}
+    mockUseBooks({ books: [ { id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, copies: 0 },
+               { id: '2', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '9780141439518', genre: 'Romance', publishedYear: 1813,  copies: 1 }, 
+               { id: '3', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genre: 'Fantasy', publishedYear: 1937,  copies: 1}
 ] })
 
      const user = userEvent.setup()

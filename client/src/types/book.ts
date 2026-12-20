@@ -5,7 +5,6 @@ export type Book = {
     isbn?: string;
     genre?: string;
     publishedYear: number;
-    available: boolean;
     copies: number;
 }
 
@@ -15,6 +14,5 @@ export type NewBook = {
     isbn?: string;
     genre?: string;
     publishedYear: number;
-    available: boolean;
     copies?: number;
 }

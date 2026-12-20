@@ -10,7 +10,6 @@ import BookCard from './BookCard'
   isbn: '9780743273565',
   genre: 'Classic',
   publishedYear: 1925,
-  available: false,
   copies: 1,
 }
 describe('BookCard', () => {
@@ -34,7 +33,6 @@ describe('BookCard', () => {
           <BookCard
             book={{
              ...book,
-              available: false,
               copies: 1,
             }}
           />
@@ -49,7 +47,6 @@ describe('BookCard', () => {
         <BookCard
           book={{
             ...book,
-            available: true,
             copies: 0,
           }}
         />
