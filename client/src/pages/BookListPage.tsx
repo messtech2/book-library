@@ -8,16 +8,29 @@ export default function BookListPage() {
     const { books, loading, error, reload } = useBooks()
     const [searchParams, setSearchParams] = useSearchParams()
     const query = searchParams.get('q') ?? ''
+
+      const genre = searchParams.get('genre') ?? ''
+
+
     
     const onlyAvailable = searchParams.get('onlyAvailable') === 'true'
-  const normalizedQuery = query.trim().toLowerCase()
+    const normalizedQuery = query.trim().toLowerCase()
+
+ const genres: string[] = []
+  books.forEach((book) => {
+    if (book.genre && !genres.includes(book.genre)) {
+      genres.push(book.genre)
+    }
+  })
+  genres.sort()
 
   const visibleBooks = books.filter((book) => {
     const matchesQuery =
       book.title.toLowerCase().includes(normalizedQuery) ||
       book.author.toLowerCase().includes(normalizedQuery)
     const matchesAvailability = !onlyAvailable || book.copies > 0
-    return matchesQuery && matchesAvailability
+    const matchesGenre = !genre || book.genre === genre
+    return matchesQuery && matchesAvailability && matchesGenre
   })
 
 const updateParam = (key: string, value: string) => {
@@ -37,6 +50,9 @@ const updateParam = (key: string, value: string) => {
     <div>
   <SearchBar
         query={query}
+        genre={genre}
+        genres={genres}
+        onGenreChange={(value) => updateParam('genre', value)}
         onlyAvailable={onlyAvailable}
         onQueryChange={(value) => updateParam('q', value)}
         onOnlyAvailableChange={(checked) =>  updateParam('onlyAvailable', checked ? 'true' : '') }
