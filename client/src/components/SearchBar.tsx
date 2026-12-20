@@ -3,14 +3,20 @@
 
 type SearchBarProps = {
   query: string
+  genre: string
+  genres: string[]
   onQueryChange: (value: string) => void
+  onGenreChange: (value: string) => void
   onlyAvailable: boolean
   onOnlyAvailableChange: (value: boolean) => void
 }
 
 export default function SearchBar({
   query,
+  genre,
+  genres,
   onQueryChange,
+  onGenreChange,
   onlyAvailable,
   onOnlyAvailableChange,
 }: SearchBarProps) {
@@ -36,6 +42,13 @@ export default function SearchBar({
 
 
       />
+      <label htmlFor="genre-filter">Genre</label>
+        <select id="genre-filter" value={genre} onChange={(e) => onGenreChange(e.target.value)}>
+          <option value="">All genres</option>
+          {genres.map((name) => (
+            <option key={name} value={name}>{name}</option>
+          ))}
+        </select>
     </div>
   )
 }

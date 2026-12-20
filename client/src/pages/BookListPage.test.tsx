@@ -20,6 +20,49 @@ const mockUseBooks = (overrides: Partial<ReturnType<typeof useBooks>> = {}) => {
  
 describe('BookListPage', () => {
 
+it('genre: choosing a genre shows only the books of that genre', async () => {
+  mockUseBooks({
+    books: [
+      { id: '1', title: '1984', author: 'George Orwell', genre: 'Dystopian', publishedYear: 1949, copies: 1 },
+      { id: '2', title: 'The Hobbit', author: 'J.R.R. Tolkien', genre: 'Fantasy', publishedYear: 1937, copies: 1 },
+    ],
+  })
+
+  const user = userEvent.setup()
+
+  render(
+    <MemoryRouter>
+      <BookListPage />
+    </MemoryRouter>
+  )
+
+  await user.selectOptions(screen.getByLabelText('Genre'), 'Fantasy')
+
+  expect(screen.getByText('The Hobbit')).toBeInTheDocument()
+  expect(screen.queryByText('1984')).not.toBeInTheDocument()
+})
+
+it('genre: the dropdown lists All genres and each genre once, in alphabetical order', () => {
+  mockUseBooks({
+    books: [
+      { id: '1', title: 'The Hobbit', author: 'J.R.R. Tolkien', genre: 'Fantasy', publishedYear: 1937, copies: 1 },
+      { id: '2', title: '1984', author: 'George Orwell', genre: 'Dystopian', publishedYear: 1949, copies: 1 },
+      { id: '3', title: 'Dune', author: 'Frank Herbert', genre: 'Fantasy', publishedYear: 1965, copies: 1 },
+      { id: '4', title: 'Untitled', author: 'Unknown', publishedYear: 2000, copies: 1 },
+    ],
+  })
+
+  render(
+    <MemoryRouter>
+      <BookListPage />
+    </MemoryRouter>
+  )
+
+  const options = screen.getAllByRole('option').map((option) => option.textContent)
+
+  expect(options).toEqual(['All genres', 'Dystopian', 'Fantasy'])
+})
+
 it('Copies: keeps books that have copies and hides books with none, whatever the available flag says', async () => {
   mockUseBooks({
     books: [
