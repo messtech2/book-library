@@ -8,6 +8,8 @@ import RegisterPage from './pages/RegisterPage'
 import  AddBookPage from './pages/AddBookPage'
 import { useMe } from './hooks/useMe'
 import { useLogout } from './hooks/useLogout'
+import AdminBooksPage from './pages/AdminBooksPage'
+import MyLoanPage from './pages/MyLoanPage'
 
 function App() {
   const { user, loading } = useMe()
@@ -22,6 +24,8 @@ function App() {
   {!loading && !user && <Link to="/login">Sign in</Link>}
   {user && (
     <>
+      <Link to="/my-loans">My Loans</Link>
+          {(user.role === 'admin' || user.role === 'librarian') && <Link to="/admin/books">Manage books</Link>}
       <span>Welcome, {user.firstName}  </span>
       <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}>
         Sign out
@@ -38,6 +42,8 @@ function App() {
       <Route path="*" element={<p>Page not found. <Link to="/">Go home</Link></p>} />
       <Route path="/books/new" element={<AddBookPage />} />
       <Route path="/books/:id/edit" element={<EditBookPage />} />
+      <Route path="/admin/books" element={<AdminBooksPage />} />
+      <Route path="/my-loans" element={<MyLoanPage />} />
     </Routes>
 
     
