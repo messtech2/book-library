@@ -28,6 +28,11 @@ const handleDelete = (id: string) => {
   }
 }
 
+const handleEdit = (book: Book) => {
+  updateBookMutation.reset()
+  setEditingBook(book)
+}
+
   const isStaff = user?.role === 'admin' || user?.role === 'librarian'
 
   useEffect(() => {
@@ -61,7 +66,7 @@ const handleDelete = (id: string) => {
               <td>{book.genre}</td>
               <td>{book.copies}</td>
                 <td>
-              <button type="button" onClick={() => setEditingBook(book)}>Edit</button>
+              <button type="button" onClick={() => handleEdit(book)}>Edit</button>
                 </td>
               <td>
                 {user?.role === 'admin' && (
