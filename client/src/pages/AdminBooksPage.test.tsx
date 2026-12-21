@@ -41,6 +41,7 @@ const renderPage = (
     isPending: false,
     isError: false,
     error: null,
+    reset: vi.fn(),
     ...updateBook,
   } as unknown as ReturnType<typeof useUpdateBook>)
 
@@ -165,6 +166,15 @@ it('keeps the pop-up open and shows the server message when saving fails', async
   await userEvent.click(within(row).getByRole('button', { name: 'Edit' }))
 
   expect(within(screen.getByRole('dialog')).getByText('Invalid book data')).toBeInTheDocument()
+})
+it('resets the update state when the pop-up is opened', async () => {
+  const reset = vi.fn()
+  renderPage('librarian', {}, { reset })
+
+  const row = screen.getByRole('row', { name: /1984/ })
+  await userEvent.click(within(row).getByRole('button', { name: 'Edit' }))
+
+  expect(reset).toHaveBeenCalledTimes(1)
 })
 
 
