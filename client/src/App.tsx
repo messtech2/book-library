@@ -5,35 +5,32 @@ import BookListPage from './pages/BookListPage'
 import EditBookPage from './pages/EditBookPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
-import  AddBookPage from './pages/AddBookPage'
-import { useMe } from './hooks/useMe'
-import { useLogout } from './hooks/useLogout'
+import AddBookPage from './pages/AddBookPage'
 import AdminBooksPage from './pages/AdminBooksPage'
 import MyLoanPage from './pages/MyLoanPage'
+import Sidebar from './components/Sidebar'
+
+
+
 
 function App() {
-  const { user, loading } = useMe()
-  const  logout  = useLogout()
-
-
   return (
-    <section className="app">
-    <header>
-     <h2 className="logo"><Link  to="/">Book Library</Link> </h2> 
-    <div className="user-info">
-  {!loading && !user && <Link to="/login">Sign in</Link>}
-  {user && (
-    <>
-      <Link to="/my-loans">My Loans</Link>
-          {(user.role === 'admin' || user.role === 'librarian') && <Link to="/admin/books">Manage books</Link>}
-      <span>Welcome, {user.firstName}  </span>
-      <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}>
-        Sign out
-      </button>
-    </>
-  )}
-</div>
-    </header>
+    <div className="flex min-h-screen bg-paper font-sans text-ink">
+      <aside className="sticky top-0 flex h-screen w-20 shrink-0 flex-col border-r border-line bg-surface lg:w-60">
+        <Link
+          to="/"
+          aria-label="Book Library"
+          className="flex h-16 items-center justify-center px-3 font-heading text-xl font-semibold text-rose lg:justify-start"
+        >
+          <span className="lg:hidden">BL</span>
+          <span className="hidden lg:inline">Book Library</span>
+        </Link>
+        <div className="min-h-0 flex-1">
+          <Sidebar />
+        </div>
+      </aside>
+      <main className="min-w-0 flex-1 p-6">
+
     <Routes>
       <Route path="/books/:id" element={<BookDetailPage  />} />
       <Route path="/" element={<BookListPage />} />
@@ -44,10 +41,9 @@ function App() {
       <Route path="/books/:id/edit" element={<EditBookPage />} />
       <Route path="/admin/books" element={<AdminBooksPage />} />
       <Route path="/my-loans" element={<MyLoanPage />} />
-    </Routes>
-
-    
-    </section>
+     </Routes>
+      </main>
+    </div>
   )
 }
 
