@@ -45,60 +45,74 @@ const handleEdit = (book: Book) => {
     return null
   }
 
-  return (
-    <>
-      <h2>Manage books</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Author</th>
-            <th>Genre</th>
-            <th>Copies</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {books.map((book) => (
-            <tr key={book.id}>
-              <td>{book.title}</td>
-              <td>{book.author}</td>
-              <td>{book.genre}</td>
-              <td>{book.copies}</td>
-                <td>
-              <button type="button" onClick={() => handleEdit(book)}>Edit</button>
-                </td>
-              <td>
-                {user?.role === 'admin' && (
-                    <button type="button" onClick={() => handleDelete(book.id)} disabled={deleteBookMutation.isPending}>
-                    Delete
-                    </button>
-                )}
-                </td>
+   return (
+    <div className="mx-auto max-w-6xl">
+      <h1 className="mb-6 font-heading text-4xl font-semibold text-ink">Manage books</h1>
 
+      <div className="overflow-x-auto rounded-3xl border border-line bg-surface">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-line text-muted">
+            <tr>
+              <th scope="col" className="px-5 py-4 font-medium">Title</th>
+              <th scope="col" className="px-5 py-4 font-medium">Author</th>
+              <th scope="col" className="px-5 py-4 font-medium">Genre</th>
+              <th scope="col" className="px-5 py-4 font-medium">Copies</th>
+              <th scope="col" className="px-5 py-4 font-medium">Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    {deleteBookMutation.isError && (
-  <p className="error" role="alert">{deleteBookMutation.error.message}</p>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {books.map((book) => (
+              <tr key={book.id} className="hover:bg-paper/60">
+                <td className="px-5 py-4 font-medium text-ink">{book.title}</td>
+                <td className="px-5 py-4 text-muted">{book.author}</td>
+                <td className="px-5 py-4 text-muted">{book.genre}</td>
+                <td className="px-5 py-4 text-muted">{book.copies}</td>
+                <td className="px-5 py-4">
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(book)}
+                      className="h-9 rounded-full bg-slate px-4 text-sm font-semibold text-white hover:bg-ink"
+                    >
+                      Edit
+                    </button>
+                    {user?.role === 'admin' && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(book.id)}
+                        disabled={deleteBookMutation.isPending}
+                        className="h-9 rounded-full border border-rose px-4 text-sm font-semibold text-rose hover:bg-rose/10 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-)}
-    {editingBook && (
-  <div className="modal-overlay">
-    <div className="modal" role="dialog" aria-label="Edit book">
-      <h3>Edit book</h3>
-      <BookForm
-        initialValues={editingBook}
-        onSubmit={handleSave}
-        isPending={updateBookMutation.isPending}
-        errorMessage={updateBookMutation.error?.message}
-        submitLabel="Save changes"
-      />
-      <button type="button" onClick={() => setEditingBook(null)}>Cancel</button>
+      {deleteBookMutation.isError && (
+        <p className="mt-4 text-sm text-rose" role="alert">{deleteBookMutation.error.message}</p>
+      )}
+
+      {editingBook && (
+        <div className="modal-overlay">
+          <div className="modal" role="dialog" aria-label="Edit book">
+            <h3>Edit book</h3>
+            <BookForm
+              initialValues={editingBook}
+              onSubmit={handleSave}
+              isPending={updateBookMutation.isPending}
+              errorMessage={updateBookMutation.error?.message}
+              submitLabel="Save changes"
+            />
+            <button type="button" onClick={() => setEditingBook(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
     </div>
-  </div>
-)}
-    </>
   )
 }
