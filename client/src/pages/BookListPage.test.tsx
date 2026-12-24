@@ -38,7 +38,7 @@ it('genre: choosing a genre shows only the books of that genre', async () => {
 
   await user.selectOptions(screen.getByLabelText('Genre'), 'Fantasy')
 
-  expect(screen.getByText('The Hobbit')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'The Hobbit' })).toBeInTheDocument()
   expect(screen.queryByText('1984')).not.toBeInTheDocument()
 })
 
@@ -81,8 +81,8 @@ it('Copies: keeps books that have copies and hides books with none, whatever the
 
   await user.click(screen.getByLabelText('Only available'))
 
-  expect(screen.getByText('The Hobbit')).toBeInTheDocument()
-  expect(screen.queryByText('1984')).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'The Hobbit' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: '1984' })).not.toBeInTheDocument()
 })
 
 
@@ -144,8 +144,55 @@ it('Copies: keeps books that have copies and hides books with none, whatever the
 await user.type(screen.getByLabelText('Search'), 'orwell')
 
 
-    expect(screen.getByText('1984')).toBeInTheDocument()
-    expect(screen.queryByText('The Hobbit')).not.toBeInTheDocument()
+
+    expect(screen.getByRole('link', { name: '1984' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'The Hobbit' })).not.toBeInTheDocument()
   })
+    it('shows the Library heading', () => {
+      mockUseBooks({ books: [] })
+      render(
+        <MemoryRouter>
+          <BookListPage />
+        </MemoryRouter>
+      )
+
+      expect(screen.getByRole('heading', { name: 'Library' })).toBeInTheDocument()
+    })
+    
+    it('shows how many titles are listed', () => {
+      mockUseBooks({ books: [{ id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, copies: 0 },
+               { id: '2', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '9780141439518', genre: 'Romance', publishedYear: 1813,  copies: 1 }, 
+               { id: '3', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genre: 'Fantasy', publishedYear: 1937,  copies: 1}
+] })
+      render(
+        <MemoryRouter>
+          <BookListPage />
+        </MemoryRouter>
+      )
+
+      expect(screen.getByText('3 titles')).toBeInTheDocument()
+    })
+    it('says 1 title in the singular', () => {
+      mockUseBooks({ books: [{ id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, copies: 0 }] })
+      render(
+        <MemoryRouter>
+          <BookListPage />
+        </MemoryRouter>
+      )
+
+      expect(screen.getByText('1 title')).toBeInTheDocument()
+    })
+    it('updates the count when the filters hide books', () => {
+      mockUseBooks({ books: [{ id: '1', title: '1984', author: 'George Orwell', isbn: '9780451524935', genre: 'Dystopian', publishedYear: 1949, copies: 0 },
+                { id: '2', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '9780141439518', genre: 'Romance', publishedYear: 1813,  copies: 1 },
+] })
+      render(
+        <MemoryRouter initialEntries={['/?q=orwell']}>
+          <BookListPage />
+        </MemoryRouter>
+      )
+
+      expect(screen.getByText('1 title')).toBeInTheDocument()
+    })
 
 })

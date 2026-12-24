@@ -45,41 +45,47 @@ const updateParam = (key: string, value: string) => {
 
   const isEmpty = !loading && !error && books.length === 0
   const noMatches = books.length > 0 && visibleBooks.length === 0
+  const countLabel = `${visibleBooks.length} ${visibleBooks.length === 1 ? 'title' : 'titles'}`
+
   
-  return (
-    <div>
-  <SearchBar
+   return (
+    <div className="mx-auto max-w-6xl">
+      <h1 className="mb-6 font-heading text-4xl font-semibold text-ink">Library</h1>
+
+      <SearchBar
         query={query}
         genre={genre}
         genres={genres}
         onGenreChange={(value) => updateParam('genre', value)}
         onlyAvailable={onlyAvailable}
         onQueryChange={(value) => updateParam('q', value)}
-        onOnlyAvailableChange={(checked) =>  updateParam('onlyAvailable', checked ? 'true' : '') }
-
+        onOnlyAvailableChange={(checked) => updateParam('onlyAvailable', checked ? 'true' : '')}
       />
 
-      {loading && <p>Loading...</p>}
+      {!loading && !error && <p className="mb-4 text-sm text-muted">{countLabel}</p>}
+
+      {loading && <p className="text-muted">Loading...</p>}
 
       {error && (
-        <div>
-          <p>{error.message}</p>
-          <button onClick={reload}>Retry</button>
+        <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
+          <p className="text-ink">{error.message}</p>
+          <button onClick={reload} className="rounded-full bg-slate px-4 py-2 text-sm text-white">
+            Retry
+          </button>
         </div>
       )}
 
-      {isEmpty && <p>No books yet.</p>}
+      {isEmpty && <p className="text-muted">No books yet.</p>}
 
-      {noMatches && <p>No books match "{query}"</p>}
+      {noMatches && <p className="text-muted">No books match "{query}"</p>}
 
       {visibleBooks.length > 0 && (
-        <div className="book-list">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-6">
           {visibleBooks.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
         </div>
       )}
-
     </div>
   )
 }

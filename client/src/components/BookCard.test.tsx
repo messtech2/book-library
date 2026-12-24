@@ -25,7 +25,7 @@ describe('BookCard', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('The Great Gatsby')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'The Great Gatsby' })).toBeInTheDocument()
   })
   it('shows "Available" when the book has copies', () => {
       render(
@@ -53,6 +53,5 @@ describe('BookCard', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('Checked out')).toBeInTheDocument()
-  })
-})
+expect(screen.getByText('Checked out')).toBeInTheDocument()  })
+})    
