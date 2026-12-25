@@ -16,6 +16,8 @@ const mutate = vi.fn()
 
 beforeEach(() => {
 mutate.mockClear()
+localStorage.clear()
+document.documentElement.classList.remove('dark')
 })
 
 
@@ -82,6 +84,23 @@ it('shows the Library link to everyone', () => {
     expect(screen.getByRole('link', { name: 'My borrowed books' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Manage books' })).not.toBeInTheDocument()
   })
+    it('shows a Dark mode button while the theme is light', () => {
+      renderSidebar(null)
+      expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument()
+    })
+    it('shows a Light mode button after clicking it', async() => {
+    renderSidebar(null)
+
+      const darkModeButton = screen.getByRole('button', { name: 'Dark mode' })
+      await userEvent.click(darkModeButton)
+      expect(screen.getByRole('button', { name: 'Light mode' })).toBeInTheDocument()
+    })
+    it('adds the dark class to the html element after clicking', async() => {
+      renderSidebar(null)
+      const darkModeButton = screen.getByRole('button', { name: 'Dark mode' })
+     await userEvent.click(darkModeButton)
+      expect(document.documentElement.classList.contains('dark')).toBe(true)
+    })
 
 }
 )

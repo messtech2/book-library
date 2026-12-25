@@ -2,6 +2,18 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+
+.dark {
+  color-scheme: dark;
+  --color-paper: #1b1d21;
+  --color-surface: #24272c;
+  --color-ink: #ece8df;
+  --color-muted: #a29e95;
+  --color-line: #3a3d43;
+  --color-slate: #4f5866;
+  --color-rose: #e07b86;
+}
+
 @theme {
   --color-paper: #f0ede6;
   --color-surface: #fdfcf9;

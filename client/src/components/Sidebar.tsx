@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import { useMe } from '../hooks/useMe'
 import { useLogout } from '../hooks/useLogout'
+import { useTheme } from '../hooks/useTheme'
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -24,12 +25,12 @@ const itemClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center justify-center gap-3 rounded-full px-3 py-2 lg:justify-start ${
     isActive ? 'bg-coral text-white' : 'text-ink hover:bg-paper'
   }`
-
-type NavItemProps = { to: string; label: string; icon: ReactNode; end?: boolean }
-
-function NavItem({ to, label, icon, end }: NavItemProps) {
-  return (
-    <NavLink to={to} end={end} className={itemClass}>
+  
+  type NavItemProps = { to: string; label: string; icon: ReactNode; end?: boolean }
+  
+  function NavItem({ to, label, icon, end }: NavItemProps) {
+    return (
+      <NavLink to={to} end={end} className={itemClass}>
       <Icon>{icon}</Icon>
       <span className="sr-only lg:not-sr-only">{label}</span>
     </NavLink>
@@ -37,6 +38,7 @@ function NavItem({ to, label, icon, end }: NavItemProps) {
 }
 
 export default function Sidebar() {
+  const { theme, toggleTheme } = useTheme()
   const { user, loading } = useMe()
   const logout = useLogout()
   const isStaff = user?.role === 'admin' || user?.role === 'librarian'
@@ -65,6 +67,27 @@ export default function Sidebar() {
           />
         </>
       )}
+      <div>
+
+             <button
+                  type="button"
+                  onClick={() => toggleTheme()}
+                  className="flex items-center justify-center gap-3 rounded-full px-3 py-2 text-ink bg-transparent hover:bg-paper lg:justify-start"
+                >
+                  <Icon>
+                    {theme === 'light' ? (
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    ) : (
+                      <>
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                      </>
+                    )}
+                  </Icon>
+                  <span className="sr-only lg:not-sr-only">{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+                </button>
+
+      </div>
       {user && (
         <div className="mt-auto flex flex-col gap-1">
           <div className="flex items-center justify-center gap-3 px-3 py-2 lg:justify-start">
@@ -83,7 +106,7 @@ export default function Sidebar() {
             type="button"
             onClick={() => logout.mutate()}
             disabled={logout.isPending}
-            className="flex items-center justify-center gap-3 rounded-full px-3 py-2 text-ink hover:bg-paper lg:justify-start"
+            className="flex items-center justify-center gap-3 rounded-full px-3 py-2 text-ink bg-transparent hover:bg-paper lg:justify-start"
           >
             <Icon>
               <path d="M14 5h5v14h-5M10 8l-4 4 4 4M6 12h9" />
