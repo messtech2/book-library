@@ -141,6 +141,17 @@ it('closes the pop-up without saving when Cancel is clicked', async () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(mutate).not.toHaveBeenCalled()
 })
+it('closes the pop-up with the X button', async () => {
+  const mutate = vi.fn()
+  renderPage('librarian', {}, { mutate })
+
+  const row = screen.getByRole('row', { name: /1984/ })
+  await userEvent.click(within(row).getByRole('button', { name: 'Edit' }))  
+  await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(mutate).not.toHaveBeenCalled()
+})
 
 it('saves the changes with the id of the book and closes the pop-up', async () => {
   const mutate = vi.fn((_variables, options) => options.onSuccess())
@@ -176,6 +187,14 @@ it('resets the update state when the pop-up is opened', async () => {
 
   expect(reset).toHaveBeenCalledTimes(1)
 })
+it('has an Add book link that goes to /books/new', () => {
+  renderPage('librarian')
 
+  const link = screen.getByRole('link', { name: 'Add book' })
+  expect(link).toHaveAttribute('href', '/books/new')  
+
+
+
+})
 
 })
