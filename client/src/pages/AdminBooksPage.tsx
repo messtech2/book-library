@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import BookForm from '../components/BookForm'
 import { useUpdateBook } from '../hooks/useUpdateBook'
 import type { Book, NewBook } from '../types/book'
-import { useNavigate } from 'react-router'
 import { useBooks } from '../hooks/useBooks'
 import { useMe } from '../hooks/useMe'
 import { useDeleteBook } from '../hooks/useDeleteBook.ts'
+import Modal from '../components/Modal.tsx'
+
 
 
 export default function AdminBooksPage() {
@@ -81,7 +83,7 @@ const handleEdit = (book: Book) => {
                         type="button"
                         onClick={() => handleDelete(book.id)}
                         disabled={deleteBookMutation.isPending}
-                        className="h-9 rounded-full border border-rose px-4 text-sm font-semibold text-rose hover:bg-rose/10 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="h-9 rounded-full border border-rose px-4 text-sm font-semibold bg-transparent text-rose hover:bg-rose/10 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         Delete
                       </button>
@@ -98,20 +100,26 @@ const handleEdit = (book: Book) => {
         <p className="mt-4 text-sm text-rose" role="alert">{deleteBookMutation.error.message}</p>
       )}
 
-      {editingBook && (
-        <div className="modal-overlay">
-          <div className="modal" role="dialog" aria-label="Edit book">
-            <h3>Edit book</h3>
-            <BookForm
-              initialValues={editingBook}
-              onSubmit={handleSave}
-              isPending={updateBookMutation.isPending}
-              errorMessage={updateBookMutation.error?.message}
-              submitLabel="Save changes"
-            />
-            <button type="button" onClick={() => setEditingBook(null)}>Cancel</button>
-          </div>
-        </div>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <Link
+          to="/books/new"
+          className="inline-flex h-12 items-center rounded-full bg-slate px-7 font-semibold text-white hover:bg-ink"
+        >
+          Add book
+        </Link>
+      </div>
+
+           {editingBook && (
+              <Modal title="Edit book" onClose={() => setEditingBook(null)}>
+          <BookForm
+            initialValues={editingBook}
+            onSubmit={handleSave}
+            onCancel={() => setEditingBook(null)}
+            isPending={updateBookMutation.isPending}
+            errorMessage={updateBookMutation.error?.message}
+            submitLabel="Save changes"
+          />
+        </Modal>
       )}
     </div>
   )

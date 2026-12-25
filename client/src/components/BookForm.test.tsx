@@ -46,4 +46,18 @@ describe('BookForm', () => {
 
     expect(screen.queryByLabelText('Available')).not.toBeInTheDocument()
   })
+it('has no Cancel button when onCancel is not given', () => {
+    renderForm()
+
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
+  })
+it('calls onCancel when Cancel is clicked', async () => {
+    const onCancel = vi.fn()
+    renderForm({ onCancel })
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(onCancel).toHaveBeenCalled()
+  })
 })

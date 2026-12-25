@@ -28,5 +28,18 @@ describe('FormField', () => {
     renderFormField('email', 'Email', 'email')
     expect(screen.getByLabelText('Email')).toBeRequired()
   })
+it('shows the default value', () => {
+render(<FormField name="copies" label="Copies" type="number" defaultValue={3} />)
+    expect(screen.getByLabelText('Copies')).toHaveValue(3)
+  })
+it('is not required when required is false', () => {
+render(<FormField name="email" label="Email" type="email" required={false} />)
+    expect(screen.getByLabelText('Email')).not.toBeRequired()
+  })
+
+it('passes min to a number field', () => {
+render(<FormField name="copies" label="Copies" type="number" min={0} />)
+    expect(screen.getByLabelText('Copies')).toHaveAttribute('min', '0')
+  })
 
 })

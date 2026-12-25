@@ -20,7 +20,7 @@ const handleReturn = (loanId: string) => {
         <h1 className="font-heading text-4xl font-semibold text-ink">My Loans</h1>
         <button
           onClick={reload}
-          className="h-10 rounded-full border border-slate px-5 text-sm font-semibold text-slate hover:bg-paper"
+          className="h-10 rounded-full border border-slate px-5 text-sm bg-transparent font-semibold text-slate hover:bg-paper"
         >
           Reload
         </button>

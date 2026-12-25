@@ -104,7 +104,7 @@ const copiesAvailable = book?.copies ?? 0;
                   type="button"
                   onClick={handleDelete}
                   disabled={deleteBookMutation.isPending}
-                  className="h-12 rounded-full border border-rose px-7 font-semibold text-rose hover:bg-rose/10 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-12 rounded-full border border-rose px-7 font-semibold text-rose bg-transparent hover:bg-rose/10 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {deleteBookMutation.isPending ? 'Deleting...' : 'Delete book'}
                 </button>
