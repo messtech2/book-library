@@ -6,9 +6,13 @@ import { useEffect} from 'react';
 import FormField from '../components/FormField';
 
 
+
+
+const demoMember = { email: 'member@demo.local', password: 'DemoPass123' }
+const demoLibrarian = { email: 'librarian@demo.local', password: 'DemoPass123' }
+
+
 export default function LoginPage() {
-
-
 
     const onSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -17,6 +21,8 @@ export default function LoginPage() {
         const password = formData.get('password') as string;
         loginMutation.mutate({ email, password });
     };
+
+    const demoMode = import.meta.env.VITE_DEMO_MODE === 'true'
 
     const loginMutation = useLogin();
     const { user } = useMe();
@@ -54,6 +60,27 @@ export default function LoginPage() {
           </p>
         )}
       </div>
+   {demoMode && (
+  <div className="mt-6 border-t border-line pt-6">
+    <p className="mb-3 text-sm text-muted">Just looking around? Try a demo account.</p>
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <button
+        type="button"
+        onClick={() => loginMutation.mutate(demoMember)}
+        disabled={isPending}
+        className="h-11 flex-1 rounded-full border border-line bg-transparent px-6 font-semibold text-ink transition-colors hover:border-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-60"      >
+        Try as member
+      </button>
+      <button
+        type="button"
+        onClick={() => loginMutation.mutate(demoLibrarian)}
+        disabled={isPending}
+        className="h-11 flex-1 rounded-full border border-line bg-transparent px-6 font-semibold text-ink transition-colors hover:border-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-60"      >
+        Try as librarian
+      </button>
+    </div>
+  </div>
+)}
 
       <p className="mt-5 text-muted">
         Don't have an account?{' '}
