@@ -12,6 +12,7 @@ services:
       MONGO_URL: ${MONGO_URL}
       MONGO_URL_TEST: ${MONGO_URL_TEST}
       JWT_SECRET: ${JWT_SECRET}
+      DEMO_MODE: ${DEMO_MODE:-false}
     volumes:
       - ./server:/app
       - /app/node_modules
