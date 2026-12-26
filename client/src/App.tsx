@@ -9,6 +9,7 @@ import AddBookPage from './pages/AddBookPage'
 import AdminBooksPage from './pages/AdminBooksPage'
 import MyLoanPage from './pages/MyLoanPage'
 import Sidebar from './components/Sidebar'
+import { DisplayControls } from './components/DisplayControls'
 
 
 
@@ -30,6 +31,9 @@ function App() {
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-6">
+      <div className="mb-4 flex justify-end">
+        <DisplayControls />
+      </div>  
 
     <Routes>
       <Route path="/books/:id" element={<BookDetailPage  />} />

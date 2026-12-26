@@ -2,24 +2,9 @@ import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import { useMe } from '../hooks/useMe'
 import { useLogout } from '../hooks/useLogout'
-import { useTheme } from '../hooks/useTheme'
+import  Icon  from './Icon'
 
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="h-6 w-6 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
-  )
-}
+
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center justify-center gap-3 rounded-full px-3 py-2 lg:justify-start ${
@@ -38,7 +23,6 @@ const itemClass = ({ isActive }: { isActive: boolean }) =>
 }
 
 export default function Sidebar() {
-  const { theme, toggleTheme } = useTheme()
   const { user, loading } = useMe()
   const logout = useLogout()
   const isStaff = user?.role === 'admin' || user?.role === 'librarian'
@@ -67,27 +51,7 @@ export default function Sidebar() {
           />
         </>
       )}
-      <div>
-
-             <button
-                  type="button"
-                  onClick={() => toggleTheme()}
-                  className="flex items-center justify-center gap-3 rounded-full px-3 py-2 text-ink bg-transparent hover:bg-paper lg:justify-start"
-                >
-                  <Icon>
-                    {theme === 'light' ? (
-                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    ) : (
-                      <>
-                        <circle cx="12" cy="12" r="4" />
-                        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-                      </>
-                    )}
-                  </Icon>
-                  <span className="sr-only lg:not-sr-only">{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
-                </button>
-
-      </div>
+     
       {user && (
         <div className="mt-auto flex flex-col gap-1">
           <div className="flex items-center justify-center gap-3 px-3 py-2 lg:justify-start">
