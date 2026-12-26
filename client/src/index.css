@@ -13,6 +13,11 @@
   --color-slate: #4f5866;
   --color-rose: #e07b86;
 }
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 @theme {
   --color-paper: #f0ede6;
