@@ -16,6 +16,8 @@ const loanSchema = new Schema<ILoan>({
   returnedAt: { type: Date, required: false },
 })
 
+loanSchema.index({ user: 1, book: 1, returnedAt: 1 }, { unique: true })
+
 loanSchema.set('toJSON', {
   transform: (_doc, ret) => {
     const { _id, __v, ...rest } = ret

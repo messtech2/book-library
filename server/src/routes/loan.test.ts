@@ -51,6 +51,7 @@ beforeAll(async () => {
     throw new Error('MONGO_URL_TEST is not defined')
   }
   await mongoose.connect(mongoUrl)
+  await Loan.syncIndexes()
 })
 
 beforeEach(async () => {
@@ -204,6 +205,23 @@ describe('POST /api/books/:id/borrow', () => {
       const book = await Book.findById(id)
       expect(first.status).toBe(201)
       expect(res.status).toBe(409)
+      expect(book?.copies).toBe(1)
+    })
+    it('should create only one loan when the same user borrows the same book twice at the same time', async () => {
+      const id = await getBookId()
+      await Book.updateOne({ _id: id }, { copies: 2 })
+      const agent = await loginAs('member')
+
+      const [first, second] = await Promise.all([
+        agent.post(`/api/books/${id}/borrow`),
+        agent.post(`/api/books/${id}/borrow`),
+      ])
+
+      const loans = await Loan.find({ book: id })
+      const book = await Book.findById(id)
+
+      expect([first.status, second.status].sort()).toEqual([201, 409])
+      expect(loans.length).toBe(1)
       expect(book?.copies).toBe(1)
     })
 
