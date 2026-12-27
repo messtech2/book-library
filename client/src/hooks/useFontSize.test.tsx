@@ -1,18 +1,13 @@
-import {describe, it, expect, beforeEach} from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useFontSize } from './useFontSize'
-
-
-
 
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.style.fontSize = ''
 })
 
-
-
-describe (' useFontSize', () => {
+describe(' useFontSize', () => {
   it('starts at medium when nothing is saved', () => {
     const { result } = renderHook(() => useFontSize())
     expect(result.current.size).toBe('medium')
@@ -43,6 +38,4 @@ describe (' useFontSize', () => {
     })
     expect(localStorage.getItem('fontSize')).toBe('large')
   })
-
-
-});
+})

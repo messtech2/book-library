@@ -2,20 +2,23 @@ import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import { useMe } from '../hooks/useMe'
 import { useLogout } from '../hooks/useLogout'
-import  Icon  from './Icon'
-
-
+import Icon from './Icon'
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center justify-center gap-3 rounded-full px-3 py-2 lg:justify-start ${
     isActive ? 'bg-coral text-white' : 'text-ink hover:bg-paper'
   }`
-  
-  type NavItemProps = { to: string; label: string; icon: ReactNode; end?: boolean }
-  
-  function NavItem({ to, label, icon, end }: NavItemProps) {
-    return (
-      <NavLink to={to} end={end} className={itemClass}>
+
+type NavItemProps = {
+  to: string
+  label: string
+  icon: ReactNode
+  end?: boolean
+}
+
+function NavItem({ to, label, icon, end }: NavItemProps) {
+  return (
+    <NavLink to={to} end={end} className={itemClass}>
       <Icon>{icon}</Icon>
       <span className="sr-only lg:not-sr-only">{label}</span>
     </NavLink>
@@ -29,16 +32,33 @@ export default function Sidebar() {
 
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-1 p-3">
-      <NavItem to="/" end label="Library" icon={<path d="M4 4v16M9 4v16M14 6l4 14M3 20h18" />} />
+      <NavItem
+        to="/"
+        end
+        label="Library"
+        icon={<path d="M4 4v16M9 4v16M14 6l4 14M3 20h18" />}
+      />
       {user && (
-        <NavItem to="/my-loans" label="My borrowed books" icon={<path d="M6 3h12v18l-6-4-6 4z" />} />
+        <NavItem
+          to="/my-loans"
+          label="My borrowed books"
+          icon={<path d="M6 3h12v18l-6-4-6 4z" />}
+        />
       )}
       {isStaff && (
-        <NavItem to="/admin/books" label="Manage books" icon={<path d="M4 7h16M4 12h16M4 17h10" />} />
+        <NavItem
+          to="/admin/books"
+          label="Manage books"
+          icon={<path d="M4 7h16M4 12h16M4 17h10" />}
+        />
       )}
       {!loading && !user && (
         <>
-          <NavItem to="/login" label="Sign in" icon={<path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9" />} />
+          <NavItem
+            to="/login"
+            label="Sign in"
+            icon={<path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9" />}
+          />
           <NavItem
             to="/register"
             label="Register"
@@ -51,7 +71,7 @@ export default function Sidebar() {
           />
         </>
       )}
-     
+
       {user && (
         <div className="mt-auto flex flex-col gap-1">
           <div className="flex items-center justify-center gap-3 px-3 py-2 lg:justify-start">

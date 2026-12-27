@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import BookCard from './BookCard'
 
-    const book = {
+const book = {
   id: '1',
   title: 'The Great Gatsby',
   author: 'F. Scott Fitzgerald',
@@ -22,26 +22,28 @@ describe('BookCard', () => {
             title: 'The Great Gatsby',
           }}
         />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
-    expect(screen.getByRole('link', { name: 'The Great Gatsby' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'The Great Gatsby' }),
+    ).toBeInTheDocument()
   })
   it('shows "Available" when the book has copies', () => {
-      render(
-        <MemoryRouter>
-          <BookCard
-            book={{
-             ...book,
-              copies: 1,
-            }}
-          />
-        </MemoryRouter>
-      )
-  
-      expect(screen.getByText('Available')).toBeInTheDocument()
-    })
-    it('shows "Checked out" when the book has no copies', () => {
+    render(
+      <MemoryRouter>
+        <BookCard
+          book={{
+            ...book,
+            copies: 1,
+          }}
+        />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Available')).toBeInTheDocument()
+  })
+  it('shows "Checked out" when the book has no copies', () => {
     render(
       <MemoryRouter>
         <BookCard
@@ -50,8 +52,9 @@ describe('BookCard', () => {
             copies: 0,
           }}
         />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
-expect(screen.getByText('Checked out')).toBeInTheDocument()  })
-})    
+    expect(screen.getByText('Checked out')).toBeInTheDocument()
+  })
+})

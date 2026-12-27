@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 
-
 const useTheme = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const savedTheme = localStorage.getItem('theme')
@@ -20,9 +19,7 @@ const useTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
   }
 
-    return { theme, toggleTheme }
+  return { theme, toggleTheme }
 }
 
 export { useTheme }
-
-

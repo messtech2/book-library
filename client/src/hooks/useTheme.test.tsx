@@ -1,19 +1,15 @@
 import { renderHook, act } from '@testing-library/react'
-import { beforeEach, describe, it,expect } from 'vitest'
+import { beforeEach, describe, it, expect } from 'vitest'
 import { useTheme } from './useTheme'
-
-
 
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.classList.remove('dark')
 })
 
-describe (' useTheme', () => {
-
-    
-    it('starts light when nothing is saved', () => {
-      const { result } = renderHook(() => useTheme())
+describe(' useTheme', () => {
+  it('starts light when nothing is saved', () => {
+    const { result } = renderHook(() => useTheme())
     expect(result.current.theme).toBe('light')
   })
 
@@ -46,6 +42,4 @@ describe (' useTheme', () => {
     })
     expect(localStorage.getItem('theme')).toBe('dark')
   })
-
-
 })

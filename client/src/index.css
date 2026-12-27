@@ -1,7 +1,6 @@
 @layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
-
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
 
 .dark {
   color-scheme: dark;
@@ -32,9 +31,8 @@
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-
 :root {
-/* Local styles */
+  /* Local styles */
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -61,7 +59,4 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  
 }
-

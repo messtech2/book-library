@@ -19,7 +19,10 @@ export default function FormField({
 }: FormFieldProps) {
   return (
     <div>
-      <label htmlFor={name} className="mb-2 block text-sm font-semibold text-ink">
+      <label
+        htmlFor={name}
+        className="mb-2 block text-sm font-semibold text-ink"
+      >
         {label}
       </label>
       <input
