@@ -168,11 +168,25 @@ router.post(
         return res.status(409).json({ error: 'No copies available' })
       }
 
-      const loan = await Loan.create({
-        user: res.locals.user.id,
-        book: existingBook.id,
-        dueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      })
+      let loan
+      try {
+        loan = await Loan.create({
+          user: res.locals.user.id,
+          book: existingBook.id,
+          dueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        })
+      } catch (error) {
+        if ((error as { code?: number }).code === 11000) {
+          await Book.updateOne(
+            { _id: existingBook.id },
+            { $inc: { copies: 1 } },
+          )
+          return res
+            .status(409)
+            .json({ error: 'You have already borrowed this book' })
+        }
+        throw error
+      }
 
       res.status(201).json(loan)
     } catch (error) {
@@ -181,7 +195,6 @@ router.post(
     }
   },
 )
-
 router.post(
   '/loans/:id/return',
   requireAuth,
