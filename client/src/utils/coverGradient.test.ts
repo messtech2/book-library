@@ -1,8 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { coverGradient } from './coverGradient';
-
-
-
+import { describe, it, expect } from 'vitest'
+import { coverGradient } from './coverGradient'
 
 describe('coverGradient', () => {
   it('returns the same gradient for the same title', () => {
@@ -16,5 +13,5 @@ describe('coverGradient', () => {
   })
   it('does not crash on an empty title', () => {
     expect(coverGradient('')).toMatch(/^linear-gradient\(/)
-})
+  })
 })

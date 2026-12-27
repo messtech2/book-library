@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 
-
 const useFontSize = () => {
-  const [size, setSize ] = useState<'small' | 'medium' | 'large'>(() => {
+  const [size, setSize] = useState<'small' | 'medium' | 'large'>(() => {
     const savedSize = localStorage.getItem('fontSize')
-    return savedSize === 'large' ? 'large' : savedSize === 'small' ? 'small' : 'medium'
+    return savedSize === 'large'
+      ? 'large'
+      : savedSize === 'small'
+        ? 'small'
+        : 'medium'
   })
 
   useEffect(() => {
@@ -23,5 +26,3 @@ const useFontSize = () => {
 }
 
 export { useFontSize }
-
-

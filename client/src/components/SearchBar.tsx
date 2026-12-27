@@ -1,6 +1,3 @@
-
-
-
 type SearchBarProps = {
   query: string
   genre: string
@@ -20,11 +17,12 @@ export default function SearchBar({
   onlyAvailable,
   onOnlyAvailableChange,
 }: SearchBarProps) {
-
-    return (
+  return (
     <div className="mb-4 flex flex-col gap-4">
       <div>
-        <label htmlFor="book-search" className="sr-only">Search</label>
+        <label htmlFor="book-search" className="sr-only">
+          Search
+        </label>
         <input
           id="book-search"
           type="search"
@@ -43,10 +41,14 @@ export default function SearchBar({
             onChange={(e) => onOnlyAvailableChange(e.target.checked)}
             className="h-4 w-4 accent-slate"
           />
-          <label htmlFor="only-available" className="text-sm text-ink">Only available</label>
+          <label htmlFor="only-available" className="text-sm text-ink">
+            Only available
+          </label>
         </div>
         <div className="flex items-center gap-2">
-          <label htmlFor="genre-filter" className="text-sm text-ink">Genre</label>
+          <label htmlFor="genre-filter" className="text-sm text-ink">
+            Genre
+          </label>
           <select
             id="genre-filter"
             value={genre}
@@ -55,7 +57,9 @@ export default function SearchBar({
           >
             <option value="">All genres</option>
             {genres.map((name) => (
-              <option key={name} value={name}>{name}</option>
+              <option key={name} value={name}>
+                {name}
+              </option>
             ))}
           </select>
         </div>

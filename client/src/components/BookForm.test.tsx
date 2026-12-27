@@ -6,11 +6,16 @@ import BookForm from './BookForm'
 
 const renderForm = (props: Partial<ComponentProps<typeof BookForm>> = {}) => {
   const onSubmit = vi.fn()
-  render(<BookForm onSubmit={onSubmit} isPending={false} submitLabel="Save" {...props} />)
+  render(
+    <BookForm
+      onSubmit={onSubmit}
+      isPending={false}
+      submitLabel="Save"
+      {...props}
+    />,
+  )
   return { onSubmit }
 }
-
-
 
 describe('BookForm', () => {
   it('has a Copies field that starts at 1 for a new book', () => {
@@ -21,7 +26,12 @@ describe('BookForm', () => {
 
   it('shows the copies of the book when editing', () => {
     renderForm({
-      initialValues: { title: 'Dune', author: 'Frank Herbert', publishedYear: 1965, copies: 4 },
+      initialValues: {
+        title: 'Dune',
+        author: 'Frank Herbert',
+        publishedYear: 1965,
+        copies: 4,
+      },
     })
 
     expect(screen.getByLabelText('Copies')).toHaveValue(4)
@@ -38,7 +48,9 @@ describe('BookForm', () => {
     await user.type(screen.getByLabelText('Copies'), '5')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ copies: 5 }))
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ copies: 5 }),
+    )
   })
 
   it('has no Available checkbox', () => {
@@ -46,12 +58,14 @@ describe('BookForm', () => {
 
     expect(screen.queryByLabelText('Available')).not.toBeInTheDocument()
   })
-it('has no Cancel button when onCancel is not given', () => {
+  it('has no Cancel button when onCancel is not given', () => {
     renderForm()
 
-    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Cancel' }),
+    ).not.toBeInTheDocument()
   })
-it('calls onCancel when Cancel is clicked', async () => {
+  it('calls onCancel when Cancel is clicked', async () => {
     const onCancel = vi.fn()
     renderForm({ onCancel })
     const user = userEvent.setup()

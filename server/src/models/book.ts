@@ -1,12 +1,12 @@
-import { model, Schema, type  Document } from 'mongoose';
+import { model, Schema, type Document } from 'mongoose'
 
 export interface IBook extends Document {
-  title: string;
-  author: string;
-  genre: string;
-  publishedYear: number;
-  isbn: string;
-  copies: number;
+  title: string
+  author: string
+  genre: string
+  publishedYear: number
+  isbn: string
+  copies: number
 }
 
 const bookSchema = new Schema<IBook>({
@@ -16,7 +16,7 @@ const bookSchema = new Schema<IBook>({
   publishedYear: { type: Number, required: true },
   isbn: { type: String, required: false },
   copies: { type: Number, required: true, min: 0, default: 1 },
-});
+})
 
 bookSchema.set('toJSON', {
   transform: (_doc, ret) => {
@@ -24,4 +24,4 @@ bookSchema.set('toJSON', {
     return { id: _id.toString(), ...rest }
   },
 })
-export const Book = model<IBook>('Book', bookSchema);
+export const Book = model<IBook>('Book', bookSchema)

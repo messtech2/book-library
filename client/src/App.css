@@ -1,49 +1,48 @@
 @layer components {
-  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+  :root {
+    --color-bg: #f5f1e8; /* paper */
+    --color-surface: #ffffff; /* cards */
+    --color-text: #2e2a24; /* ink */
+    --color-accent: #607868; /* sage */
+    --color-accent-hover: #4d6255;
 
-:root {
-  --color-bg: #f5f1e8;        /* paper */
-  --color-surface: #ffffff;   /* cards */
-  --color-text: #2e2a24;      /* ink */
-  --color-accent: #607868;    /* sage */
-  --color-accent-hover: #4d6255;
+    --color-border: #d8d2c7;
+    --color-muted: #7b756b;
 
-  --color-border: #d8d2c7;
-  --color-muted: #7b756b;
+    --space-2: 8px;
+    --radius: 8px;
 
-  --space-2: 8px;
-  --radius: 8px;
+    --heading: 'Merriweather', serif;
+  }
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
 
-  --heading: 'Merriweather', serif;
-}
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-}
-
-a {
-  color: var(--color-accent);
-  text-decoration: none;
-  transition: color 0.3s ease;
-}
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-     outline: 2px solid var(--color-accent);
-
-}
-input ,button {
-  font-family: inherit;
-  font-size: inherit;
-}
-a:hover {
-  color: var(--color-accent-hover);
-}
-
-
-
+  a {
+    color: var(--color-accent);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+  }
+  input,
+  button {
+    font-family: inherit;
+    font-size: inherit;
+  }
+  a:hover {
+    color: var(--color-accent-hover);
+  }
 }

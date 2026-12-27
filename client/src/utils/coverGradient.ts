@@ -1,6 +1,3 @@
-
-
-
 export function coverGradient(title: string): string {
   let hash = 0
   for (const char of title) {

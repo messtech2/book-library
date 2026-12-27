@@ -1,18 +1,18 @@
-import mongoose from 'mongoose';
+import mongoose from 'mongoose'
 
 const connectDb = async () => {
   try {
-    const mongoUrl = process.env.MONGO_URL;
+    const mongoUrl = process.env.MONGO_URL
     if (!mongoUrl) {
-      throw new Error('MONGO_URL is not defined');
+      throw new Error('MONGO_URL is not defined')
     }
 
-    await mongoose.connect(mongoUrl);
-    console.log('Connected to MongoDB');
+    await mongoose.connect(mongoUrl)
+    console.log('Connected to MongoDB')
   } catch (error) {
-    console.error('Error connecting to MongoDB:', error);
-    process.exit(1);
+    console.error('Error connecting to MongoDB:', error)
+    process.exit(1)
   }
-};
+}
 
-export default connectDb;
+export default connectDb

@@ -5,7 +5,7 @@ import BookDetailPage from './BookDetailPage'
 import { useBooks } from '../hooks/useBooks'
 import { useMe } from '../hooks/useMe'
 import { useBorrowBook } from '../hooks/useBorrowBook'
-import { useDeleteBook } from '../hooks/useDeleteBook';
+import { useDeleteBook } from '../hooks/useDeleteBook'
 
 vi.mock('../hooks/useBooks')
 vi.mock('../hooks/useMe')
@@ -23,23 +23,28 @@ const mockUseBooks = (overrides: Partial<ReturnType<typeof useBooks>> = {}) => {
 }
 
 type Options = {
-  role?: 'member' | 'admin' | 'librarian' ;
-  copies?: number;
-  borrow?: Record<string, unknown>;
-};
+  role?: 'member' | 'admin' | 'librarian'
+  copies?: number
+  borrow?: Record<string, unknown>
+}
 
-const renderPage = ({ role = 'member', copies = 1, borrow = {} }: Options = {}) => {
+const renderPage = ({
+  role = 'member',
+  copies = 1,
+  borrow = {},
+}: Options = {}) => {
   mockUseBooks({
-    books: [{
-      id: '1',
-      title: 'Book 1',
-      author: 'Author 1',
-      isbn: '1234567890',
-      genre: 'Fiction',
-      publishedYear: 2020,
-      copies: copies,
-    }],
-
+    books: [
+      {
+        id: '1',
+        title: 'Book 1',
+        author: 'Author 1',
+        isbn: '1234567890',
+        genre: 'Fiction',
+        publishedYear: 2020,
+        copies: copies,
+      },
+    ],
   })
   vi.mocked(useMe).mockReturnValue({
     user: {
@@ -47,7 +52,7 @@ const renderPage = ({ role = 'member', copies = 1, borrow = {} }: Options = {}) 
       firstName: 'Test',
       lastName: 'Member',
       email: 'member@example.com',
-      role: role ,
+      role: role,
     },
     loading: false,
     error: null,
@@ -93,7 +98,9 @@ describe('BookDetailPage', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.queryByRole('button', { name: 'Borrow' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Borrow' }),
+    ).not.toBeInTheDocument()
   })
 
   it('disables the Borrow button when there are no copies', () => {
@@ -107,11 +114,15 @@ describe('BookDetailPage', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('button', { name: 'Borrow' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Borrow' })).toBeDisabled()
   })
 
   it('shows the server message when borrowing fails', () => {
-    renderPage({ role: 'member', copies: 1, borrow: { isError: true, error: { message: 'No copies available' } } })
+    renderPage({
+      role: 'member',
+      copies: 1,
+      borrow: { isError: true, error: { message: 'No copies available' } },
+    })
 
     render(
       <MemoryRouter initialEntries={['/books/1']}>
@@ -121,7 +132,6 @@ describe('BookDetailPage', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('No copies available')).toBeInTheDocument();
+    expect(screen.getByText('No copies available')).toBeInTheDocument()
   })
-
-});
+})

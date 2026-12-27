@@ -1,18 +1,18 @@
 export type Book = {
-    id: string;
-    title: string;
-    author: string;
-    isbn?: string;
-    genre?: string;
-    publishedYear: number;
-    copies: number;
+  id: string
+  title: string
+  author: string
+  isbn?: string
+  genre?: string
+  publishedYear: number
+  copies: number
 }
 
 export type NewBook = {
-    title: string;
-    author: string;
-    isbn?: string;
-    genre?: string;
-    publishedYear: number;
-    copies?: number;
+  title: string
+  author: string
+  isbn?: string
+  genre?: string
+  publishedYear: number
+  copies?: number
 }

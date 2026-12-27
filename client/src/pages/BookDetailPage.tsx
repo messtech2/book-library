@@ -1,41 +1,40 @@
-import { Link,  useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useBooks } from '../hooks/useBooks'
-import { useMe } from '../hooks/useMe';
-import { useDeleteBook } from '../hooks/useDeleteBook';
-import {  useNavigate } from 'react-router';
-import { useBorrowBook } from '../hooks/useBorrowBook';
-import { coverGradient } from '../utils/coverGradient';
+import { useMe } from '../hooks/useMe'
+import { useDeleteBook } from '../hooks/useDeleteBook'
+import { useNavigate } from 'react-router'
+import { useBorrowBook } from '../hooks/useBorrowBook'
+import { coverGradient } from '../utils/coverGradient'
 
 export default function BookDetailPage() {
   const { id } = useParams()
   const { books, loading, error, reload } = useBooks()
   const book = books.find((b) => b.id === id)
-  const deleteBookMutation = useDeleteBook();
-  const borrowBookMutation = useBorrowBook();
+  const deleteBookMutation = useDeleteBook()
+  const borrowBookMutation = useBorrowBook()
 
-  const { user } = useMe();
-  const navigate = useNavigate();
-const copiesAvailable = book?.copies ?? 0;
-  
+  const { user } = useMe()
+  const navigate = useNavigate()
+  const copiesAvailable = book?.copies ?? 0
 
+  const handleDelete = () => {
+    if (!book) return
+    if (!window.confirm('Delete this book?')) return
+    deleteBookMutation.mutate(book.id, { onSuccess: () => navigate('/') })
+  }
 
- const handleDelete = () => {
-  if (!book) return;
-  if (!window.confirm('Delete this book?')) return;
-  deleteBookMutation.mutate(book.id, { onSuccess: () => navigate('/') });
-
-};
-
- const handleBorrow = () => {
-  if (!book) return;
-  if (!window.confirm('Borrow this book?')) return;
-  borrowBookMutation.mutate(book.id);
-
-};
+  const handleBorrow = () => {
+    if (!book) return
+    if (!window.confirm('Borrow this book?')) return
+    borrowBookMutation.mutate(book.id)
+  }
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link to="/" className="mb-8 inline-block font-semibold text-rose hover:underline">
+      <Link
+        to="/"
+        className="mb-8 inline-block font-semibold text-rose hover:underline"
+      >
         <span aria-hidden="true">←</span> Back to library
       </Link>
 
@@ -49,8 +48,12 @@ const copiesAvailable = book?.copies ?? 0;
             style={{ background: coverGradient(book.title) }}
           >
             <div className="h-0.5 w-11 bg-white/70" />
-            <p className="font-heading text-4xl font-semibold leading-tight">{book.title}</p>
-            <p className="self-end text-xs font-medium uppercase tracking-widest">{book.author}</p>
+            <p className="font-heading text-4xl font-semibold leading-tight">
+              {book.title}
+            </p>
+            <p className="self-end text-xs font-medium uppercase tracking-widest">
+              {book.author}
+            </p>
           </div>
 
           <div className="min-w-0 flex-1 basis-80">
@@ -72,7 +75,9 @@ const copiesAvailable = book?.copies ?? 0;
               <dd>
                 <span
                   className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
-                    copiesAvailable > 0 ? 'bg-slate text-white' : 'border border-line text-muted'
+                    copiesAvailable > 0
+                      ? 'bg-slate text-white'
+                      : 'border border-line text-muted'
                   }`}
                 >
                   {copiesAvailable > 0 ? 'Available' : 'Checked out'}
@@ -84,7 +89,9 @@ const copiesAvailable = book?.copies ?? 0;
               {user?.role === 'member' && (
                 <button
                   type="button"
-                  disabled={copiesAvailable <= 0 || borrowBookMutation.isPending}
+                  disabled={
+                    copiesAvailable <= 0 || borrowBookMutation.isPending
+                  }
                   onClick={handleBorrow}
                   className="h-12 rounded-full bg-slate px-7 font-semibold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
                 >
@@ -112,11 +119,15 @@ const copiesAvailable = book?.copies ?? 0;
             </div>
 
             {borrowBookMutation.isSuccess && (
-              <p className="text-sm text-slate" role="alert">Book borrowed successfully!</p>
+              <p className="text-sm text-slate" role="alert">
+                Book borrowed successfully!
+              </p>
             )}
 
             {borrowBookMutation.isError && (
-              <p className="text-sm text-rose" role="alert">{borrowBookMutation.error.message}</p>
+              <p className="text-sm text-rose" role="alert">
+                {borrowBookMutation.error.message}
+              </p>
             )}
           </div>
         </article>
@@ -125,13 +136,18 @@ const copiesAvailable = book?.copies ?? 0;
       {!book && error && (
         <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
           <p className="text-ink">{error.message}</p>
-          <button onClick={reload} className="rounded-full bg-slate px-4 py-2 text-sm text-white">
+          <button
+            onClick={reload}
+            className="rounded-full bg-slate px-4 py-2 text-sm text-white"
+          >
             Retry
           </button>
         </div>
       )}
 
-      {!book && !loading && !error && <p className="text-muted">Book not found</p>}
+      {!book && !loading && !error && (
+        <p className="text-muted">Book not found</p>
+      )}
     </div>
   )
 }
