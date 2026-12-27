@@ -4,8 +4,18 @@ import { User } from '../models/user.js'
 const DEMO_PASSWORD = 'DemoPass123'
 
 const demoUsers = [
-  { firstName: 'Demo', lastName: 'Member', email: 'member@demo.local', role: 'member' },
-  { firstName: 'Demo', lastName: 'Librarian', email: 'librarian@demo.local', role: 'librarian' },
+  {
+    firstName: 'Demo',
+    lastName: 'Member',
+    email: 'member@demo.local',
+    role: 'member',
+  },
+  {
+    firstName: 'Demo',
+    lastName: 'Librarian',
+    email: 'librarian@demo.local',
+    role: 'librarian',
+  },
 ] as const
 
 export const seedDemoUsers = async () => {
