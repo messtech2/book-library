@@ -19,7 +19,7 @@ export const requireAuth = (
     res.locals.user = { id: payload.sub, role: payload.role }
 
     next()
-  } catch (error) {
+  } catch {
     return res.status(401).json({ error: 'Invalid token' })
   }
 }
