@@ -428,8 +428,7 @@ describe('GET /api/loans/mine', () => {
   })
   it('should return only the loans of the logged-in user', async () => {
     const agentA = await loginAs('member', 'user1@example.com')
-    const agentB = await loginAs('member', 'user2@example.com')
-
+    await loginAs('member', 'user2@example.com')
     await createLoan('user1@example.com', 'Book One')
     await createLoan('user2@example.com', 'Book Two')
 
@@ -446,7 +445,7 @@ describe('GET /api/loans/mine', () => {
       'user1@example.com',
       'Book One',
       new Date(Date.now() - 1000 * 60 * 60 * 24),
-    ) // returned yesterday
+    )
     await createLoan('user1@example.com', 'Book Two')
 
     const res = await agent.get('/api/loans/mine')
