@@ -70,15 +70,12 @@ describe('POST /api/auth/register', () => {
     await request(app).post('/api/auth/register').send(validUser)
     const user = await User.findOne({ email: validUser.email })
     expect(user).not.toBeNull()
-    // 1. the stored passwordHash must NOT equal validUser.password
     expect(user?.passwordHash).not.toBe(validUser.password)
-    // 2. the stored passwordHash must start with "$2"
     expect(user?.passwordHash).toMatch(/^\$2[aby]\$/)
   })
 
   it('should return 409 for an existing user', async () => {
-    await request(app).post('/api/auth/register').send(validUser) //creats a user
-    // Attempt to register the same user again
+    await request(app).post('/api/auth/register').send(validUser)
     const res = await request(app)
       .post('/api/auth/register')
       .send({ ...validUser, email: 'TEST@example.com' })
@@ -124,7 +121,6 @@ describe('POST /api/auth/login', () => {
   })
 })
 
-//session cookie test
 describe('Session cookie', () => {
   it('GET /api/auth/me with no cookie returns 401', async () => {
     const res = await request(app).get('/api/auth/me')
