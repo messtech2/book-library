@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: server-config
+data:
+  PORT: "4000"
+  DEMO_MODE: "false"
+  MONGO_URL: mongodb://mongo:27017/library
